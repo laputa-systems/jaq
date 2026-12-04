@@ -27,10 +27,10 @@ jq implementation in this workspace. The CLI crate is `jaq`. The libraries are `
 
 `make clean` removes this checkout’s build output in `./target`. It refuses symlinks and ordinary files at those paths.
 
-- `make test` checks the default CLI and runs the workspace tests (388 passed; 30.74s on a busy host).
-- `make lint` runs workspace clippy with warnings denied (cold 492.76s on a busy host).
-- Edit: `cargo test --locked -p jaq --test distribution` checks module lookup (0.26s test time).
-- Change: `cargo test --locked -p jaq --features cbor --test distribution` checks CBOR output (0.27s test time).
+- `make test` checks the default CLI and runs the workspace tests.
+- `make lint` runs workspace clippy with warnings denied.
+- Edit: `cargo test --locked -p jaq --test distribution` checks module lookup.
+- Change: `cargo test --locked -p jaq --features cbor --test distribution` checks CBOR output.
 - CLI help and version: `jaq/tests/help.rs`; filter output: `jaq/tests/golden.rs`.
 - Removed `repl` filter: `jaq/tests/distribution.rs`.
 - Default CBOR rejection: `make test` builds the default CLI before workspace features are unified.
