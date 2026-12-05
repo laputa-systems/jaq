@@ -8,7 +8,7 @@ if [ ! -d "jaq-core" ]; then
 fi
 
 cargo test -- --nocapture 2> programs
-sed -i '/^   /d' programs
+sed '/^   /d' programs > programs.tmp && mv programs.tmp programs
 
 CORPUS=jaq-core/fuzz/corpus/load_and_compile
 mkdir -p $CORPUS
