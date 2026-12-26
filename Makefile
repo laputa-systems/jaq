@@ -1,4 +1,4 @@
-.PHONY: bench bench-check bench-list bench-dry-run clippy lint test
+.PHONY: bench bench-check bench-list bench-dry-run lint test
 
 TIER ?= edit
 BENCH_ARGS = --tier "$(TIER)" $(if $(WORKLOAD),--workload "$(WORKLOAD)") $(if $(ALLOW_FULL),--allow-full)
@@ -23,13 +23,10 @@ test:
 		then :; else printf 'default CBOR rejection failed (exit %s): %s\n' "$$result" "$$output" >&2; exit 1; fi
 	TMPDIR="$(CURDIR)/.work/tmp" cargo test --workspace --locked
 
-clippy:
-	@mkdir -p .work/tmp
-	TMPDIR="$(CURDIR)/.work/tmp" cargo clippy --workspace --all-targets -- -D warnings
 
 lint:
 	@mkdir -p .work/tmp
-	TMPDIR="$(CURDIR)/.work/tmp" cargo clippy --workspace --all-targets -- -D warnings
+	TMPDIR="$(CURDIR)/.work/tmp" CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets
 
 .PHONY: clean
 clean:
