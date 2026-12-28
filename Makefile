@@ -1,5 +1,9 @@
 .PHONY: bench bench-check bench-list bench-dry-run lint test
 
+# Builds use Forge when it is on PATH (the buildlib forge tool installs it),
+# and plain cargo otherwise.
+CARGO ?= $(if $(shell command -v forge 2>/dev/null),forge,cargo)
+
 TIER ?= edit
 BENCH_ARGS = --tier "$(TIER)" $(if $(WORKLOAD),--workload "$(WORKLOAD)") $(if $(ALLOW_FULL),--allow-full)
 
@@ -18,15 +22,15 @@ bench-dry-run:
 
 test:
 	@mkdir -p .work/tmp
-	@result=0; output=$$(TMPDIR="$(CURDIR)/.work/tmp" cargo run --quiet --locked -p jaq -- -n --to cbor 1 2>&1) || result=$$?; \
+	@result=0; output=$$(TMPDIR="$(CURDIR)/.work/tmp" $(CARGO) run --quiet --locked -p jaq -- -n --to cbor 1 2>&1) || result=$$?; \
 		if [ "$$result" -eq 2 ] && case "$$output" in *'Error: --to expects a data format '*) true;; *) false;; esac; \
 		then :; else printf 'default CBOR rejection failed (exit %s): %s\n' "$$result" "$$output" >&2; exit 1; fi
-	TMPDIR="$(CURDIR)/.work/tmp" cargo test --workspace --locked
+	TMPDIR="$(CURDIR)/.work/tmp" $(CARGO) test --workspace --locked
 
 
 lint:
 	@mkdir -p .work/tmp
-	TMPDIR="$(CURDIR)/.work/tmp" CARGO_BUILD_WARNINGS=deny cargo check --workspace --all-targets
+	TMPDIR="$(CURDIR)/.work/tmp" CARGO_BUILD_WARNINGS=deny $(CARGO) check --workspace --all-targets
 
 .PHONY: clean
 clean:
