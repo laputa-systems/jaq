@@ -21,7 +21,7 @@ jq implementation in this workspace. The CLI crate is `jaq`. The libraries are `
 
 - Install and what this tree ships: `README.md`
 - Manual generation: `docs/README.md`
-- Open work: `TODO.md`
+- Open work: `work/tickets/`
 
 ## Verification
 
