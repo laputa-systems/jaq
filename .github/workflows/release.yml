@@ -64,11 +64,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2.9.2
         with:
           key: ${{ matrix.runner }}-${{ matrix.target }}
-      # macOS tests run in the emulated test-macos-emulated job. This leg keeps
-      # only the native aarch64-apple-darwin release artifact build, a residual
-      # pending separate release-path qualification.
+      # Native macOS tests stay in shadow on the same SHA while the emulated
+      # test-macos-emulated job runs alongside them: removal only after at
+      # least 20 comparable successful shadow runs, an intentional failure-path
+      # proof and owner approval. The xcode-27 leg also keeps the native
+      # aarch64-apple-darwin release artifact build, a residual pending
+      # separate release-path qualification.
       - name: Test workspace
-        if: runner.os != 'macOS'
         run: cargo test --workspace --locked
       - name: Install Rust target
         if: runner.os == 'macOS'
