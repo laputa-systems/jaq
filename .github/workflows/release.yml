@@ -64,6 +64,12 @@ jobs:
       - uses: Swatinem/rust-cache@v2.9.2
         with:
           key: ${{ matrix.runner }}-${{ matrix.target }}
+      # Native macOS tests stay in shadow on the same SHA while the emulated
+      # test-macos-emulated job runs alongside them: removal only after at
+      # least 20 comparable successful shadow runs, an intentional failure-path
+      # proof and owner approval. The xcode-27 leg also keeps the native
+      # aarch64-apple-darwin release artifact build, a residual pending
+      # separate release-path qualification.
       - name: Test workspace
         run: cargo test --workspace --locked
       - name: Install Rust target
@@ -89,9 +95,21 @@ jobs:
           name: jaq-${{ matrix.target }}
           path: jaq-${{ matrix.target }}
 
+  test-macos-emulated:
+    name: macOS tests emulated (ubuntu-26.04-arm)
+    permissions:
+      contents: read
+    uses: laputa-systems/action-macos-27-emulated/.github/workflows/workflow-qualify.yml@805fc85c1b2b8b2ac6dcdcbf67f06dcfb9efadd3
+    with:
+      consumer: jaq
+      repository: laputa-systems/jaq
+      commit: ${{ github.sha }}
+      cargo_test_args: '--workspace --locked'
+      doctests: true
+
   release:
     name: Create pre-release
-    needs: [preflight, build]
+    needs: [preflight, build, test-macos-emulated]
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
     permissions:
