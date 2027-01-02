@@ -64,7 +64,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2.9.2
         with:
           key: ${{ matrix.runner }}-${{ matrix.target }}
+      # macOS tests run in the emulated test-macos-emulated job. This leg keeps
+      # only the native aarch64-apple-darwin release artifact build, a residual
+      # pending separate release-path qualification.
       - name: Test workspace
+        if: runner.os != 'macOS'
         run: cargo test --workspace --locked
       - name: Install Rust target
         if: runner.os == 'macOS'
@@ -89,9 +93,20 @@ jobs:
           name: jaq-${{ matrix.target }}
           path: jaq-${{ matrix.target }}
 
+  test-macos-emulated:
+    name: macOS tests emulated (ubuntu-26.04-arm)
+    permissions:
+      contents: read
+    uses: laputa-systems/action-macos-27-emulated/.github/workflows/workflow-qualify.yml@lane/workflow-qualify-reusable
+    with:
+      consumer: jaq
+      repository: laputa-systems/jaq
+      commit: ${{ github.sha }}
+      cargo_test_args: '--workspace --locked'
+
   release:
     name: Create pre-release
-    needs: [preflight, build]
+    needs: [preflight, build, test-macos-emulated]
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
     permissions:
