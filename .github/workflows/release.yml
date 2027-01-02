@@ -97,7 +97,7 @@ jobs:
     name: macOS tests emulated (ubuntu-26.04-arm)
     permissions:
       contents: read
-    uses: laputa-systems/action-macos-27-emulated/.github/workflows/workflow-qualify.yml@lane/workflow-qualify-reusable
+    uses: laputa-systems/action-macos-27-emulated/.github/workflows/workflow-qualify.yml@d0d0cc45eeb4139aba301f610c98e422809722b3
     with:
       consumer: jaq
       repository: laputa-systems/jaq
