@@ -99,12 +99,13 @@ jobs:
     name: macOS tests emulated (ubuntu-26.04-arm)
     permissions:
       contents: read
-    uses: laputa-systems/action-macos-27-emulated/.github/workflows/workflow-qualify.yml@d0d0cc45eeb4139aba301f610c98e422809722b3
+    uses: laputa-systems/action-macos-27-emulated/.github/workflows/workflow-qualify.yml@805fc85c1b2b8b2ac6dcdcbf67f06dcfb9efadd3
     with:
       consumer: jaq
       repository: laputa-systems/jaq
       commit: ${{ github.sha }}
       cargo_test_args: '--workspace --locked'
+      doctests: true
 
   release:
     name: Create pre-release
